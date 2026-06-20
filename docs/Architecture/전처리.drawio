@@ -1,0 +1,140 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.6 Chrome/144.0.7559.236 Electron/40.8.4 Safari/537.36" version="29.6.6">
+  <diagram name="페이지-1" id="SJfeLpsLsAIcJcNs-QlA">
+    <mxGraphModel dx="5992" dy="3003" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="iSIywoshk_rThMTRaT9n-35" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="470" width="870" x="-130" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-18" parent="iSIywoshk_rThMTRaT9n-35" style="whiteSpace=wrap;strokeWidth=2;fillColor=light-dark(#eeeeee,#1f2020);strokeColor=light-dark(#999999,#cccccc);fontColor=light-dark(#333333,#cccccc);rounded=1;shadow=0;" value="데이터 전처리 파이프라인 흐름도 - Shape: C, L" vertex="1">
+          <mxGeometry height="329.49735449735454" width="870" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-19" parent="iSIywoshk_rThMTRaT9n-35" style="rounded=1;arcSize=20;strokeWidth=2;fillColor=light-dark(#eeeeee,#1f2020);strokeColor=light-dark(#999999,#cccccc);fontColor=light-dark(#333333,#cccccc);" value="💡 Wav2Vec 2.0 입력 조건:&#xa;반드시 16kHz 모노(Mono) 채널의 1차원(1D) 배열" vertex="1">
+          <mxGeometry height="96.98" width="301.41" x="8.59" y="373.02" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-20" parent="iSIywoshk_rThMTRaT9n-35" style="whiteSpace=wrap;strokeWidth=2;fillColor=light-dark(#eeeeee,#1f2020);strokeColor=light-dark(#999999,#cccccc);fontColor=light-dark(#333333,#cccccc);rotation=0;" value="[0] Raw Audio Load&#xa;.wav (Stereo, 44.1kHz)&#xa;Shape: [2, 661500]" vertex="1">
+          <mxGeometry height="250" width="90" x="9.62" y="43.52" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-21" parent="iSIywoshk_rThMTRaT9n-35" style="whiteSpace=wrap;strokeWidth=2;fillColor=light-dark(#eeeeee,#1f2020);strokeColor=light-dark(#999999,#cccccc);fontColor=light-dark(#333333,#cccccc);align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;" value="[1] Resample &amp;amp; Mono&#xa;torchaudio.transforms&#xa;Shape: [1, 240000]" vertex="1">
+          <mxGeometry height="256.48" width="75.59" x="147.75" y="43.52" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-22" parent="iSIywoshk_rThMTRaT9n-35" style="whiteSpace=wrap;strokeWidth=2;fillColor=light-dark(#eeeeee,#1f2020);strokeColor=light-dark(#999999,#cccccc);fontColor=light-dark(#333333,#cccccc);" value="[2] VAD (무음 제거)&#xa;librosa.effects.trim&#xa;Shape: [1, 192000]" vertex="1">
+          <mxGeometry height="126.82539682539684" width="68.72037914691943" x="266.978672985782" y="70.87301587301587" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-23" parent="iSIywoshk_rThMTRaT9n-35" style="whiteSpace=wrap;strokeWidth=2;fillColor=light-dark(#eeeeee,#1f2020);strokeColor=light-dark(#999999,#cccccc);fontColor=light-dark(#333333,#cccccc);" value="[3] Chunking&#xa;Python Slicing&#xa;Shape: 2 x [1, 80000]" vertex="1">
+          <mxGeometry height="126.82539682539684" width="72.84360189573461" x="386.55213270142184" y="70.87301587301587" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-24" parent="iSIywoshk_rThMTRaT9n-35" style="whiteSpace=wrap;strokeWidth=2;fillColor=light-dark(#eeeeee,#1f2020);strokeColor=light-dark(#999999,#cccccc);fontColor=light-dark(#333333,#cccccc);" value="[4] Squeeze&#xa;tensor.squeeze()&#xa;Shape: 2 x [80000]" vertex="1">
+          <mxGeometry height="126.82539682539684" width="66.31516587677724" x="528.4597156398105" y="131.7989417989418" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-25" parent="iSIywoshk_rThMTRaT9n-35" style="whiteSpace=wrap;strokeWidth=2;fillColor=light-dark(#eeeeee,#1f2020);strokeColor=light-dark(#999999,#cccccc);fontColor=light-dark(#333333,#cccccc);" value="[5] Wav2Vec2 Processor&#xa;Hugging Face&#xa;Shape: [80000]" vertex="1">
+          <mxGeometry height="126.82539682539684" width="78.34123222748815" x="645.6279620853081" y="131.7989417989418" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-26" parent="iSIywoshk_rThMTRaT9n-35" style="whiteSpace=wrap;strokeWidth=2;fillColor=light-dark(#eeeeee,#1f2020);strokeColor=light-dark(#999999,#cccccc);fontColor=light-dark(#333333,#cccccc);" value="[6] DataLoader (Pair)&#xa;Tuple of 2D Tensors&#xa;Shape: ([B, 80k], [B, 80k])" vertex="1">
+          <mxGeometry height="126.82539682539684" width="85.21327014218011" x="776.196682464455" y="131.7989417989418" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-27" edge="1" parent="iSIywoshk_rThMTRaT9n-35" source="iSIywoshk_rThMTRaT9n-20" style="curved=1;startArrow=none;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.38;rounded=0;" target="iSIywoshk_rThMTRaT9n-21" value="15초 원본">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="117.85545023696685" y="106.93121693121694" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-28" edge="1" parent="iSIywoshk_rThMTRaT9n-35" source="iSIywoshk_rThMTRaT9n-21" style="curved=1;startArrow=none;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;rounded=0;" target="iSIywoshk_rThMTRaT9n-22" value="16kHz 변환">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-29" edge="1" parent="iSIywoshk_rThMTRaT9n-35" source="iSIywoshk_rThMTRaT9n-22" style="curved=1;startArrow=none;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;rounded=0;" target="iSIywoshk_rThMTRaT9n-23" value="앞뒤 정적 제거">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-30" edge="1" parent="iSIywoshk_rThMTRaT9n-35" source="iSIywoshk_rThMTRaT9n-23" style="curved=1;startArrow=none;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.26;rounded=0;" target="iSIywoshk_rThMTRaT9n-24" value="5초(80,000) 조각 분할">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="494.09952606635073" y="134.2857142857143" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-31" edge="1" parent="iSIywoshk_rThMTRaT9n-35" source="iSIywoshk_rThMTRaT9n-24" style="curved=1;startArrow=none;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;rounded=0;" target="iSIywoshk_rThMTRaT9n-25" value="채널 차원 삭제">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-32" edge="1" parent="iSIywoshk_rThMTRaT9n-35" source="iSIywoshk_rThMTRaT9n-25" style="curved=1;startArrow=none;endArrow=block;exitX=1;exitY=0.5;entryX=0;entryY=0.5;rounded=0;" target="iSIywoshk_rThMTRaT9n-26" value="Z-score 정규화">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-33" edge="1" parent="iSIywoshk_rThMTRaT9n-35" source="iSIywoshk_rThMTRaT9n-19" style="curved=1;dashed=1;dashPattern=2 3;startArrow=none;endArrow=none;exitX=0.67;exitY=0;entryX=0;entryY=0.68;rounded=0;" target="iSIywoshk_rThMTRaT9n-21" value="16kHz, Mono 충족">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="117.85545023696685" y="175.31746031746033" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-34" edge="1" parent="iSIywoshk_rThMTRaT9n-35" source="iSIywoshk_rThMTRaT9n-19" style="curved=1;dashed=1;dashPattern=2 3;startArrow=none;endArrow=none;exitX=0.76;exitY=0;entryX=0;entryY=0.74;rounded=0;edgeStyle=orthogonalEdgeStyle;" target="iSIywoshk_rThMTRaT9n-24" value="1D 배열 충족">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HxW4y5xw0m9g2SmU1yUg-4" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="550" width="540" x="20" y="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-37" parent="HxW4y5xw0m9g2SmU1yUg-4" style="whiteSpace=wrap;strokeWidth=2;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=1;" value="" vertex="1">
+          <mxGeometry height="550" width="320" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-38" parent="HxW4y5xw0m9g2SmU1yUg-4" style="rounded=1;arcSize=20;strokeWidth=2;fillColor=#fff2cc;strokeColor=#d6b656;" value="WavLM 입력 조건:&#xa;16kHz 모노 채널의 1차원 배열" vertex="1">
+          <mxGeometry height="80" width="190" x="350" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-39" parent="HxW4y5xw0m9g2SmU1yUg-4" style="whiteSpace=wrap;strokeWidth=2;" value="[0] 음성 데이터 로드&#xa;.wav (Stereo, 44.1kHz)&#xa;Shape: [2, 샘플 크기]" vertex="1">
+          <mxGeometry height="49.82" width="229" x="41" y="12.210000000000036" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-40" parent="HxW4y5xw0m9g2SmU1yUg-4" style="whiteSpace=wrap;strokeWidth=2;" value="[1] 규격 통일&#xa;Shape: [1, 80000(1600*5)]" vertex="1">
+          <mxGeometry height="49.82" width="229" x="41" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-41" parent="HxW4y5xw0m9g2SmU1yUg-4" style="whiteSpace=wrap;strokeWidth=2;" value="[3] VAD (무음 제거) &#xa;Shape: [1, 80000]" vertex="1">
+          <mxGeometry height="49.82" width="229" x="41" y="250.08999999999992" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-42" parent="HxW4y5xw0m9g2SmU1yUg-4" style="whiteSpace=wrap;strokeWidth=2;" value="[4] Chunking, Padding(길이 조정)&#xa;Shape: 2 x [1, 80000(5*16000)]" vertex="1">
+          <mxGeometry height="49.82" width="229" x="41" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-43" parent="HxW4y5xw0m9g2SmU1yUg-4" style="whiteSpace=wrap;strokeWidth=2;" value="[5] Squeeze&#xa;Shape: 2 x [1,80000]" vertex="1">
+          <mxGeometry height="49.82" width="229" x="41" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-45" parent="HxW4y5xw0m9g2SmU1yUg-4" style="whiteSpace=wrap;strokeWidth=2;" value="[6] 입력 데이터 생성&#xa;Shape: ([배치, 80000])" vertex="1">
+          <mxGeometry height="49.82" width="229" x="41" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-46" edge="1" parent="HxW4y5xw0m9g2SmU1yUg-4" source="iSIywoshk_rThMTRaT9n-39" style="startArrow=none;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;rounded=0;entryDx=0;entryDy=0;" target="iSIywoshk_rThMTRaT9n-40" value="15초 원본">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-47" edge="1" parent="HxW4y5xw0m9g2SmU1yUg-4" source="iSIywoshk_rThMTRaT9n-40" style="startArrow=none;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;rounded=0;entryDx=0;entryDy=0;" target="HxW4y5xw0m9g2SmU1yUg-2" value="16kHz 변환">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-48" edge="1" parent="HxW4y5xw0m9g2SmU1yUg-4" source="iSIywoshk_rThMTRaT9n-41" style="startArrow=none;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;rounded=0;" target="iSIywoshk_rThMTRaT9n-42" value="앞뒤 정적 제거">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-49" edge="1" parent="HxW4y5xw0m9g2SmU1yUg-4" source="iSIywoshk_rThMTRaT9n-42" style="startArrow=none;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;rounded=0;entryDx=0;entryDy=0;" target="iSIywoshk_rThMTRaT9n-43" value="5초(80,000) 조각 분할">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-51" edge="1" parent="HxW4y5xw0m9g2SmU1yUg-4" source="iSIywoshk_rThMTRaT9n-43" style="startArrow=none;endArrow=block;exitX=0.5;exitY=1;entryX=0.5;entryY=0;rounded=0;exitDx=0;exitDy=0;" target="iSIywoshk_rThMTRaT9n-45" value="Z-score 정규화">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="156" y="541.8300000000004" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-52" edge="1" parent="HxW4y5xw0m9g2SmU1yUg-4" source="iSIywoshk_rThMTRaT9n-38" style="dashed=1;dashPattern=2 3;startArrow=none;endArrow=none;exitX=0.25;exitY=0;entryX=1;entryY=0.5;rounded=1;edgeStyle=orthogonalEdgeStyle;entryDx=0;entryDy=0;curved=0;exitDx=0;exitDy=0;" target="iSIywoshk_rThMTRaT9n-40" value="16kHz, Mono 충족">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="iSIywoshk_rThMTRaT9n-53" edge="1" parent="HxW4y5xw0m9g2SmU1yUg-4" source="iSIywoshk_rThMTRaT9n-38" style="dashed=1;dashPattern=2 3;startArrow=none;endArrow=none;exitX=0.25;exitY=1;entryX=1;entryY=0.5;rounded=1;edgeStyle=orthogonalEdgeStyle;entryDx=0;entryDy=0;exitDx=0;exitDy=0;" target="iSIywoshk_rThMTRaT9n-43" value="1D 배열 충족">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HxW4y5xw0m9g2SmU1yUg-3" edge="1" parent="HxW4y5xw0m9g2SmU1yUg-4" source="HxW4y5xw0m9g2SmU1yUg-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="iSIywoshk_rThMTRaT9n-41">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="HxW4y5xw0m9g2SmU1yUg-2" parent="HxW4y5xw0m9g2SmU1yUg-4" style="whiteSpace=wrap;strokeWidth=2;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;" value="[2] Data Agumentation (데이터 증강)&#xa;자체 데이터 셋에만 적용" vertex="1">
+          <mxGeometry height="49.82" width="229" x="41" y="180" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

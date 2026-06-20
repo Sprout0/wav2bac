@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WAV2BAC | 음성 기반 음주 측정</title>
+    <script src="https://cdn.jsdelivr.net/npm/recordrtc@5.6.2/RecordRTC.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #ec4899;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text-main: #111827;
+            --text-sub: #6b7280;
+        }
+
+        body { 
+            font-family: 'Inter', 'Malgun Gothic', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text-main);
+            margin: 0; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        
+        .container { 
+            width: 100%;
+            max-width: 450px; 
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+        }
+
+        h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+        p.subtitle { color: var(--text-sub); margin-bottom: 32px; font-size: 15px; }
+
+        /* 모드 선택 버튼 */
+        .mode-selection { display: flex; flex-direction: column; gap: 16px; }
+        .mode-btn {
+            padding: 24px;
+            border-radius: 16px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+        .mode-btn:hover { border-color: var(--primary); background: #f9fafb; transform: translateY(-2px); }
+        .mode-btn h3 { margin: 0 0 4px 0; color: var(--text-main); }
+        .mode-btn p { margin: 0; font-size: 13px; color: var(--text-sub); }
+
+        /* 입력 폼 스타일 */
+        .input-group { text-align: left; margin-bottom: 20px; }
+        label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; color: var(--text-main); }
+        input, select { 
+            width: 100%; padding: 14px; border: 1px solid #d1d5db; border-radius: 12px; 
+            font-size: 16px; box-sizing: border-box; outline: none; transition: border 0.2s;
+        }
+        input:focus { border-color: var(--primary); ring: 2px solid var(--primary); }
+
+        /* 공통 버튼 */
+        .btn-primary {
+            width: 100%; padding: 16px; border: none; border-radius: 12px;
+            background: var(--primary); color: white; font-weight: 700; font-size: 16px;
+            cursor: pointer; transition: background 0.2s; margin-top: 10px;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* 녹음 영역 */
+        #recording-area { display: none; text-align: center; }
+        #sentence-display { font-size: 20px; font-weight: 600; margin: 30px 0; line-height: 1.6; word-break: keep-all; }
+        #timer-display { font-size: 36px; font-weight: 700; color: var(--secondary); margin-bottom: 15px; }
+        .progress-bg { width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-bottom: 30px; }
+        #progress-bar { width: 0%; height: 100%; background: var(--secondary); transition: width 0.1s linear; }
+        
+        #record-btn {
+            width: 80px; height: 80px; border-radius: 50%; border: none;
+            background: #ef4444; color: white; cursor: pointer;
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            animation: pulse 2s infinite; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 28px;
+        }
+        #record-btn.recording { animation: none; background: #111827; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .back-btn { margin-top: 20px; background: none; border: none; color: var(--text-sub); cursor: pointer; font-size: 14px; text-decoration: underline; }
+
+        /* 하단 액션 버튼 그룹 */
+        .action-btn-group {
+            display: none;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .btn-action {
+            flex: 1;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-rerecord {
+            background: white;
+            border: 2px solid #d1d5db;
+            color: var(--text-main);
+        }
+        .btn-rerecord:hover {
+            background: #f9fafb;
+            border-color: #9ca3af;
+        }
+        .btn-next {
+            background: var(--primary);
+            border: none;
+            color: white;
+        }
+        .btn-next:hover {
+            background: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card" id="main-card">
+            <div id="landing-view">
+                <h1>WAV2BAC</h1>
+                <p class="subtitle">AI 기반 음성 분석 음주 측정 시스템</p>
+                
+                <div class="mode-selection">
+                    <button class="mode-btn" onclick="openServiceMode('register')" style="border: 2px solid var(--primary); background: #f0fdfa;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3>🎙️ 정상음성 등록하기</h3>
+                            <span style="background: #dbeafe; color: #1e3a8a; font-size: 11px; padding: 4px 8px; border-radius: 20px; font-weight: 700;">1단계</span>
+                        </div>
+                        <p>AI가 비교할 수 있도록 평소 맑은 목소리를 먼저 등록합니다.</p>
+                    </button>
+                    
+                    <button class="mode-btn" onclick="openServiceMode('test')" style="border: 2px solid var(--primary); background: #f0fdfa;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3>🍺 판독하기 (음주 측정)</h3>
+                            <span style="background: #dcfce7; color: #166534; font-size: 11px; padding: 4px 8px; border-radius: 20px; font-weight: 700;">2단계</span>
+                        </div>
+                        <p>등록된 내 정상 음성과 비교하여 현재 음주 여부를 판독합니다.</p>
+                    </button>
+
+                    <button class="mode-btn" onclick="switchView('data-mode')" style="margin-top: 10px; padding: 16px; opacity: 0.8; border: 1px dashed #cbd5e1; background: #f8fafc;">
+                        <h3 style="font-size: 15px; margin-bottom: 2px;">🎁 데이터 기여하기</h3>
+                        <p style="font-size: 12px;">알고리즘 고도화를 위해 음성 데이터를 기부합니다. (연구용)</p>
+                    </button>
+                </div>
+
+                <!-- 하단에 차분하게 배치하는 프로젝트 소개 (항상 표시) -->
+                <div style="margin-top: 35px; border-top: 1px solid #f1f5f9; padding-top: 20px;">
+                    <h4 style="margin: 0 0 8px 0; font-size: 12.5px; font-weight: 700; color: #64748b; display: flex; align-items: center; gap: 5px;">💡 WAV2BAC 프로젝트란?</h4>
+                    <div style="padding: 14px; background: #fafafa; border: 1px dashed #e2e8f0; border-radius: 12px; font-size: 12px; color: #64748b; line-height: 1.6; text-align: left; font-weight: 400;">
+                        <b>WAV2BAC</b>는 친구들과 술 한잔 마셨을 때 변하는 미세한 목소리(.WAV)를 AI로 분석하여 혈중알코올농도(BAC)를 예측하는 스마트한 인공지능 연구 프로젝트입니다.<br><br>
+                        음주 전후의 목소리 특징과 흐트러짐을 과학적으로 학습하여, 더 안전하고 건강한 일상을 만드는 차세대 비접촉식 음주 측정 기술을 완성해 나갑니다. 여러분의 목소리 한마디가 소중한 연구 데이터가 됩니다!
+                    </div>
+                </div>
+            </div>
+
+            <!-- 데이터 수집 폼 -->
+            <div id="data-mode-view" style="display:none;">
+                <h2>데이터 기여</h2>
+                <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px 16px; margin-bottom: 24px; font-size: 13.5px; line-height: 1.6; color: #1e40af; text-align: left;">
+                    💡 <b>안내:</b> 정상(음주 전)과 음주 후의 데이터 비교를 위해 같은 화자 ID를 입력해 주세요.<br><b style="color: #ef4444;">본인의 ID를 꼭 기억해 주세요.</b>
+                </div>
+                <!-- 현재 상태 (클릭형 세그먼트 버튼) -->
+                <div class="input-group">
+                    <label>현재 상태</label>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" id="state_btn_sober" onclick="selectDataState('sober')" style="flex: 1; padding: 14px; border-radius: 12px; border: 2px solid var(--primary); background: var(--primary); color: white; font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.2s ease; outline: none;">정상 (음주 전)</button>
+                        <button type="button" id="state_btn_drunk" onclick="selectDataState('drunk')" style="flex: 1; padding: 14px; border-radius: 12px; border: 2px solid #d1d5db; background: white; color: var(--text-main); font-weight: 600; font-size: 15px; cursor: pointer; transition: all 0.2s ease; outline: none;">음주 후</button>
+                    </div>
+                    <!-- 기존 API 및 스크립트와의 호환을 위한 hidden input -->
+                    <input type="hidden" id="data_state" value="sober">
+                </div>
+                <!-- 화자 ID -->
+                <div class="input-group"><label>화자 ID </label><input type="text" id="data_speaker_id" placeholder="예) user01 (영어/숫자 조합 10자 이내)" maxlength="10" pattern="[a-zA-Z0-9]{1,10}" oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')"><small style="color: var(--text-sub); font-size: 12px; margin-top: 4px; display: block;"><b>'이름 이니셜+전화번호 뒷 4자리'</b> 입력을 강력히 권장합니다.</small></div>
+                <div class="input-group" id="gender_group"><label>성별</label><select id="data_gender"><option value="M">남성</option><option value="F">여성</option></select></div>
+                <div class="input-group" id="age_group"><label>연령</label><input type="number" id="data_age" placeholder="나이"></div>
+                
+                <!-- 개인정보 수집 및 이용 동의 (방식 A + 방식 B 결합, 접이식 구현) -->
+                <div class="input-group" style="margin-top: 25px; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: flex-start; gap: 8px;">
+                        <input type="checkbox" id="privacy_agreement" style="width: 18px; height: 18px; margin: 0; margin-top: 2px; cursor: pointer; flex-shrink: 0;">
+                        <div style="font-size: 13.5px; line-height: 1.5; color: var(--text-main); text-align: left; user-select: none;">
+                            <label for="privacy_agreement" style="cursor: pointer; font-weight: 600; display: inline;">
+                                개인정보 수집 및 이용 동의 <span style="color: #ef4444; font-weight: 700;">(필수)</span>
+                            </label>
+                            <span id="privacy_toggle_btn" onclick="togglePrivacyDetails()" style="font-size: 12px; color: var(--primary); cursor: pointer; text-decoration: underline; font-weight: 700; margin-left: 6px; white-space: nowrap; display: inline-block; user-select: none;">자세히 보기 ▾</span>
+                        </div>
+                    </div>
+                    <div id="privacy_details" style="display: none; margin-top: 10px; padding: 14px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; font-size: 12px; color: #4b5563; line-height: 1.6; text-align: left; font-weight: 400;">
+                        🔒 <b>수집 및 이용 안내 요약:</b><br>
+                        • <b>수집 목적:</b> 개인 대학 프로젝트를 위한 AI 기반 음주 목소리 분석 연구<br>
+                        • <b>수집 항목:</b> 화자 ID, 음량/성별/연령 정보, 음성 녹음 파일<br>
+                        • <b>보유 및 이용 기간:</b> 연구 목적 달성 시 즉시 파기 (또는 연구 종료일로부터 최대 1년)<br>
+                        <span style="font-size: 11px; color: #9ca3af; display: block; margin-top: 6px;">※ 귀하는 동의를 거부할 권리가 있으며, 동의 거부 시 데이터 기여 참여가 불가능합니다.</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="startDataSession()">데이터 수집 시작</button>
+                <button class="back-btn" onclick="switchView('landing')">뒤로가기</button>
+            </div>
+
+            <!-- 서비스 측정 폼 -->
+            <div id="service-mode-view" style="display:none;">
+                <h2 id="service_mode_title">음주 측정</h2>
+                <div id="service_mode_desc" style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px 16px; margin-bottom: 24px; font-size: 13.5px; line-height: 1.6; color: #1e40af; text-align: left;">
+                    💡 <b>안내:</b> 먼저 정상 음성을 등록한 뒤, 음주 후 측정하면 AI가 비교 분석합니다.<br><b style="color: #ef4444;">본인의 ID를 꼭 기억해 주세요.</b>
+                </div>
+                <input type="hidden" id="service_state" value="register">
+                <!-- 사용자 ID -->
+                <div class="input-group"><label>사용자 ID</label><input type="text" id="service_speaker_id" placeholder="예) user01 (영어/숫자 조합 10자 이내)" maxlength="10" pattern="[a-zA-Z0-9]{1,10}" oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')"><small style="color: var(--text-sub); font-size: 12px; margin-top: 4px; display: block;"><b>'이름 이니셜+전화번호 뒷 4자리'</b> 입력을 강력히 권장합니다.</small></div>
+                
+                <!-- 서비스 이용 동의 및 면책 조항 -->
+                <div class="input-group" style="margin-top: 25px; margin-bottom: 20px;">
+                    <div style="display: flex; align-items: flex-start; gap: 8px;">
+                        <input type="checkbox" id="service_agreement" style="width: 18px; height: 18px; margin: 0; margin-top: 2px; cursor: pointer; flex-shrink: 0;">
+                        <div style="font-size: 13.5px; line-height: 1.5; color: var(--text-main); text-align: left; user-select: none;">
+                            <label for="service_agreement" style="cursor: pointer; font-weight: 600; display: inline;">
+                                개인정보 수집 및 서비스 면책 조항 동의 <span style="color: #ef4444; font-weight: 700;">(필수)</span>
+                            </label>
+                            <span id="service_privacy_toggle_btn" onclick="toggleServicePrivacyDetails()" style="font-size: 12px; color: var(--primary); cursor: pointer; text-decoration: underline; font-weight: 700; margin-left: 6px; white-space: nowrap; display: inline-block; user-select: none;">자세히 보기 ▾</span>
+                        </div>
+                    </div>
+                    <div id="service_privacy_details" style="display: none; margin-top: 10px; padding: 14px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 12px; font-size: 12px; color: #4b5563; line-height: 1.6; text-align: left; font-weight: 400;">
+                        ⚖️ <b>이용 안내 및 면책 조항 요약:</b><br>
+                        • <b>수집 목적:</b> AI 음주 측정 서비스 제공 및 기준 음성 보관<br>
+                        • <b>수집 항목:</b> 사용자 ID, 음성 녹음 파일 (서버 보관)<br>
+                        • <b>면책 조항:</b> 본 서비스의 AI 음주 측정 결과는 <b>참고 및 연구용</b>이며, <b>어떠한 법적 효력이나 의학적 진단 결과를 대신할 수 없습니다.</b><br>
+                        • <b>법적 책임:</b> 본 서비스의 결과를 근거로 한 운전 및 기타 행위에 대한 모든 책임은 사용자 본인에게 있습니다.<br>
+                        <span style="font-size: 11px; color: #9ca3af; display: block; margin-top: 6px;">※ 동의를 거부할 권리가 있으며, 거부 시 서비스 이용이 제한됩니다.</span>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="startServiceSession()">시작하기</button>
+                <button class="back-btn" onclick="switchView('landing')">뒤로가기</button>
+            </div>
+
+            <!-- 공통 녹음 영역 -->
+            <div id="recording-area">
+                <div id="step-info" style="font-size: 13px; color: var(--text-sub); margin-bottom: 10px;"></div>
+                <div id="sentence-display"></div>
+                <div id="timer-display">0.0s</div>
+                <div class="progress-bg"><div id="progress-bar"></div></div>
+                
+                <div id="record-container" style="margin-bottom: 20px;">
+                    <button id="record-btn" onclick="toggleRecording()">🎤</button>
+                </div>
+                
+                <div id="action-buttons" class="action-btn-group">
+                    <button class="btn-action btn-rerecord" onclick="rerecord()">🔄 재측정</button>
+                    <button class="btn-action btn-next" onclick="submitAndNext()">다음 단계 ➡️</button>
+                </div>
+                
+                <!-- 음주 후 재측정 권고 경고 문구 -->
+                <div id="drunk-warning-msg" style="display: none; margin-top: 15px; padding: 14px; background: #fff5f5; border: 1px solid #fed7d7; border-radius: 12px; font-size: 13px; color: #e53e3e; line-height: 1.6; text-align: left; font-weight: 500;">
+                    💡 <b>알림 (음주 상태 녹음):</b> 음주 상태 데이터는 발음 실수나 흐트러짐이 있는 그대로 수집되는 것이 연구 분석에 매우 중요합니다! 발음이 다소 틀렸거나 부정확하더라도 <b>가급적 재측정하지 않고 그대로 [다음 단계]</b>로 진행해 주세요.
+                </div>
+                
+                
+                <p id="status-msg" style="margin-top:20px; font-weight:600; color:var(--primary);"></p>
+            </div>
+
+            <!-- AI 분석 로딩 화면 (초기 숨김) -->
+            <div id="loading-area" style="display: none; text-align: center; padding: 40px 0;">
+                <div class="loader" style="margin: 0 auto 20px auto;"></div>
+                <h2 style="color: var(--primary); margin-bottom: 10px;">🧠 AI가 음성을 분석하고 있습니다</h2>
+                <p style="color: var(--text-sub); font-size: 14px;">정상 음성 데이터와 비교하여 음주 여부를 판별 중입니다.<br>최대 10~30초 정도 소요될 수 있습니다.</p>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* 로딩 스피너 애니메이션 */
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+
+    <script>
+        let currentMode = ''; // 'data', 'service-register', 'service-test'
+        let currentIndex = 0, recorder, microphone, isRecording = false, timerInterval, startTime;
+        let recordedBlob = null; // 녹음 완료된 데이터를 임시 저장하는 변수
+
+        const dataScenarios = [
+            { 
+                s_id: 's1', 
+                rep: 1, 
+                text: '<span style="font-size: 14px; font-weight: 400; color: #ef4444; background-color: #fef2f2; border: 1px solid #fee2e2; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px;">⚠️ 설명: 5초 동안 일정한 크기로 길게 소리 내주세요</span><br><span style="font-size: 32px; font-weight: 700; color: #111827; display: block; margin-top: 10px; letter-spacing: 2px;">"아 ~~~~~"</span>', 
+                limit: 5 
+            },
+            { 
+                s_id: 's2', 
+                rep: 1, 
+                text: '<span style="font-size: 14px; font-weight: 400; color: #4b5563; background-color: #f3f4f6; border: 1px solid #e5e7eb; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px;">🎙️ 읽을 문장: 아래 글을 크게 따라 읽어주세요</span><br><span style="font-size: 22px; font-weight: 700; color: #111827; display: block; line-height: 1.5; padding: 0 10px;">"기차 타고 치즈 공장에 가서<br>맛있는 파인애플을 먹었다."</span>', 
+                limit: 5 
+            },
+            { 
+                s_id: 's3', 
+                rep: 1, 
+                text: '<span style="font-size: 14px; font-weight: 400; color: #4b5563; background-color: #f3f4f6; border: 1px solid #e5e7eb; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px;">🎙️ 읽을 문장: 아래 글을 크게 따라 읽어주세요</span><br><span style="font-size: 22px; font-weight: 700; color: #111827; display: block; line-height: 1.5; padding: 0 10px;">"앞집 팥죽은 붉은 팥 풋팥죽이고,<br>뒷집 콩죽은 햇콩단콩 콩죽이다."</span>', 
+                limit: 7 
+            },
+            { 
+                s_id: 's4', 
+                rep: 1, 
+                text: '<span style="font-size: 14px; font-weight: 400; color: #4b5563; background-color: #f3f4f6; border: 1px solid #e5e7eb; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px;">🎙️ 읽을 문장: 아래 글을 크게 따라 읽어주세요</span><br><span style="font-size: 22px; font-weight: 700; color: #111827; display: block; line-height: 1.5; padding: 0 10px;">"들판 위에 핀 노란 들국화와<br>보랏빛 도라지꽃이 바람에 흔들린다."</span>', 
+                limit: 7 
+            },
+            { 
+                s_id: 's5', 
+                rep: 1, 
+                text: '<span style="font-size: 14px; font-weight: 400; color: #1e3a8a; background-color: #eff6ff; border: 1px solid #dbeafe; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px;">💭 설명: 생각나는 대로 편하게 말하기</span><br><span style="font-size: 18px; font-weight: 600; color: #1e40af; display: block; line-height: 1.6; padding: 5px 15px; word-break: keep-all;">"오늘 기분이 어떠신지 또는 오늘 하신 일에 대해 7초 동안 자유롭게 말씀해 주세요."</span>', 
+                limit: 7 
+            }
+        ];
+
+        // 서비스: 정상 음성 등록용 시나리오 (3개 문장, s2~s4)
+        const serviceSoberScenarios = [
+            { 
+                s_id: 's2', 
+                rep: 1, 
+                text: '<span style="font-size: 14px; font-weight: 400; color: #166534; background-color: #dcfce7; border: 1px solid #bbf7d0; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px;">🎙️ 기준 음성 등록 (1/3)</span><br><span style="font-size: 22px; font-weight: 700; color: #111827; display: block; line-height: 1.5; padding: 0 10px;">"기차 타고 치즈 공장에 가서<br>맛있는 파인애플을 먹었다."</span>', 
+                limit: 5 
+            },
+            { 
+                s_id: 's3', 
+                rep: 1, 
+                text: '<span style="font-size: 14px; font-weight: 400; color: #166534; background-color: #dcfce7; border: 1px solid #bbf7d0; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px;">🎙️ 기준 음성 등록 (2/3)</span><br><span style="font-size: 22px; font-weight: 700; color: #111827; display: block; line-height: 1.5; padding: 0 10px;">"앞집 팥죽은 붉은 팥 풋팥죽이고,<br>뒷집 콩죽은 햇콩단콩 콩죽이다."</span>', 
+                limit: 7 
+            },
+            { 
+                s_id: 's4', 
+                rep: 1, 
+                text: '<span style="font-size: 14px; font-weight: 400; color: #166534; background-color: #dcfce7; border: 1px solid #bbf7d0; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px;">🎙️ 기준 음성 등록 (3/3)</span><br><span style="font-size: 22px; font-weight: 700; color: #111827; display: block; line-height: 1.5; padding: 0 10px;">"들판 위에 핀 노란 들국화와<br>보랏빛 도라지꽃이 바람에 흔들린다."</span>', 
+                limit: 7 
+            }
+        ];
+
+        // 서비스: 음주 측정용 시나리오 (1개 문장)
+        const serviceTestScenarios = [
+            { 
+                s_id: 'test', 
+                rep: 1, 
+                text: '<span style="font-size: 14px; font-weight: 400; color: #ef4444; background-color: #fef2f2; border: 1px solid #fee2e2; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 15px;">🚨 음주 측정: 아래 글을 크게 읽어주세요</span><br><span style="font-size: 22px; font-weight: 700; color: #111827; display: block; line-height: 1.5; padding: 0 10px;">"철수 책상 철책상은 상철책상이고,<br>상철 책상 철책상은 철수책상이다."</span>', 
+                limit: 7 
+            }
+        ];
+
+        function switchView(view) {
+            document.getElementById('landing-view').style.display = 'none';
+            document.getElementById('data-mode-view').style.display = 'none';
+            document.getElementById('service-mode-view').style.display = 'none';
+            document.getElementById('recording-area').style.display = 'none';
+
+            if(view === 'landing') {
+                document.getElementById('landing-view').style.display = 'block';
+                releaseMicrophone();
+            } else {
+                document.getElementById(view + '-view').style.display = 'block';
+                if(view === 'data-mode') {
+                    // 기여 화면 진입 시 초기화
+                    selectDataState('sober');
+                    
+                    // 개인정보 체크박스 및 자세히보기 접기 초기화
+                    const consentCheckbox = document.getElementById('privacy_agreement');
+                    if (consentCheckbox) consentCheckbox.checked = false;
+                    
+                    const details = document.getElementById('privacy_details');
+                    if (details) details.style.display = 'none';
+                    
+                    const toggleBtn = document.getElementById('privacy_toggle_btn');
+                    if (toggleBtn) toggleBtn.innerText = '자세히 보기 ▾';
+                }
+            }
+        }
+
+        function openServiceMode(state) {
+            document.getElementById('landing-view').style.display = 'none';
+            document.getElementById('data-mode-view').style.display = 'none';
+            document.getElementById('recording-area').style.display = 'none';
+            document.getElementById('service-mode-view').style.display = 'block';
+            
+            document.getElementById('service_state').value = state;
+            
+            const titleEl = document.getElementById('service_mode_title');
+            const descEl = document.getElementById('service_mode_desc');
+            
+            if(state === 'register') {
+                titleEl.innerText = '🎙️ 정상 음성 등록';
+                descEl.innerHTML = '💡 <b>안내:</b> 나만의 고유한 맑은 목소리를 AI 모델에 기준점으로 등록합니다.<br><b style="color: #ef4444;">본인의 ID를 꼭 기억해 주세요.</b>';
+            } else {
+                titleEl.innerText = '🍺 AI 음주 판독';
+                descEl.innerHTML = '💡 <b>안내:</b> 이전에 등록해둔 정상 목소리와 현재 목소리를 비교 분석합니다.<br><b style="color: #ef4444;">등록할 때 사용했던 본인의 ID를 정확히 입력해 주세요.</b>';
+            }
+        }
+
+        function releaseMicrophone() {
+            if (microphone) {
+                try {
+                    microphone.getTracks().forEach(t => t.stop());
+                } catch (e) {
+                    console.error("마이크 자원 해제 중 오류:", e);
+                }
+                microphone = null;
+            }
+        }
+
+        function toggleGenderAgeFields() {
+            const state = document.getElementById('data_state').value;
+            const genderGroup = document.getElementById('gender_group');
+            const ageGroup = document.getElementById('age_group');
+            
+            if (state === 'drunk') {
+                genderGroup.style.display = 'none';
+                ageGroup.style.display = 'none';
+            } else {
+                genderGroup.style.display = 'block';
+                ageGroup.style.display = 'block';
+            }
+        }
+
+        function togglePrivacyDetails() {
+            const details = document.getElementById('privacy_details');
+            const toggleBtn = document.getElementById('privacy_toggle_btn');
+            if (details.style.display === 'none') {
+                details.style.display = 'block';
+                toggleBtn.innerText = '접기 ▴';
+            } else {
+                details.style.display = 'none';
+                toggleBtn.innerText = '자세히 보기 ▾';
+            }
+        }
+
+        function toggleServicePrivacyDetails() {
+            const details = document.getElementById('service_privacy_details');
+            const btn = document.getElementById('service_privacy_toggle_btn');
+            if (details.style.display === 'none') {
+                details.style.display = 'block';
+                btn.innerText = '접기 ▴';
+            } else {
+                details.style.display = 'none';
+                btn.innerText = '자세히 보기 ▾';
+            }
+        }
+
+
+        function selectDataState(state) {
+            document.getElementById('data_state').value = state;
+            
+            const btnSober = document.getElementById('state_btn_sober');
+            const btnDrunk = document.getElementById('state_btn_drunk');
+            
+            if (state === 'sober') {
+                btnSober.style.background = 'var(--primary)';
+                btnSober.style.borderColor = 'var(--primary)';
+                btnSober.style.color = 'white';
+                btnSober.style.fontWeight = '700';
+                
+                btnDrunk.style.background = 'white';
+                btnDrunk.style.borderColor = '#d1d5db';
+                btnDrunk.style.color = 'var(--text-main)';
+                btnDrunk.style.fontWeight = '600';
+            } else {
+                btnDrunk.style.background = '#ef4444'; // 음주 후 상태는 경고/빨간색 강조
+                btnDrunk.style.borderColor = '#ef4444';
+                btnDrunk.style.color = 'white';
+                btnDrunk.style.fontWeight = '700';
+                
+                btnSober.style.background = 'white';
+                btnSober.style.borderColor = '#d1d5db';
+                btnSober.style.color = 'var(--text-main)';
+                btnSober.style.fontWeight = '600';
+            }
+            toggleGenderAgeFields();
+        }
+
+        async function startDataSession() {
+            const dataId = document.getElementById('data_speaker_id').value;
+            const state = document.getElementById('data_state').value;
+            
+            if(!dataId) return alert("ID를 입력해 주세요.");
+            if(!/^[a-zA-Z0-9]{1,10}$/.test(dataId)) return alert("ID는 영문과 숫자 조합으로 10자 이내로 입력해 주세요.");
+            
+            // 연령 필드 유효성 검사 (정상(음주 전) 상태일 때만)
+            if (state === 'sober') {
+                const ageInput = document.getElementById('data_age').value.trim();
+                if (!ageInput) {
+                    alert("연령을 입력해 주세요.");
+                    return;
+                }
+                const ageNum = parseInt(ageInput, 10);
+                if (isNaN(ageNum) || ageNum <= 0 || ageNum > 120) {
+                    alert("올바른 연령을 입력해 주세요.");
+                    return;
+                }
+            }
+
+            // 개인정보 및 음성 데이터 동의 검증
+            const consentCheckbox = document.getElementById('privacy_agreement');
+            if (consentCheckbox && !consentCheckbox.checked) {
+                alert("개인정보 및 음성 데이터 수집·이용 동의에 체크해 주세요.");
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/check-id?speaker_id=${dataId}&state=${state}`);
+                const result = await response.json();
+                
+                if (state === 'sober') {
+                    if (result.exists) {
+                        const confirmOverwrite = confirm(
+                            "⚠️ 이미 존재하는 화자 ID입니다!\n\n" +
+                            "1. 본인이 이전에 등록했던 ID이고, 처음부터 다시 측정하여 데이터를 '덮어쓰기' 하시려면 [확인]을 눌러주세요.\n\n" +
+                            "2. 다른 참여자이거나 중복을 방지하려면 [취소]를 누르고 '이름 이니셜 + 전화번호 뒷 4자리'(예: gd1234) 등으로 고유하게 변경해 주세요."
+                        );
+                        if (!confirmOverwrite) return; // 진행 취소
+                    }
+                } else { // drunk
+                    if (!result.has_sober) {
+                        const confirmDrunkFirst = confirm(
+                            "⚠️ 정상(음주 전) 기록이 없습니다!\n\n" +
+                            "음주 후 측정을 먼저 진행하시더라도, 나중에 반드시 동일한 ID로 정상(음주 전) 측정을 완료해 주셔야 데이터가 유효합니다.\n\n" +
+                            "계속 진행하시겠습니까?"
+                        );
+                        if (!confirmDrunkFirst) return; // 진행 취소
+                    }
+                }
+            } catch (error) {
+                console.error("중복 확인 오류:", error);
+                // 네트워크 오류 등으로 서버가 조회를 실패했을 때는 일단 유연하게 통과시킵니다.
+            }
+            
+            currentMode = 'data';
+            currentIndex = 0;
+            document.getElementById('data-mode-view').style.display = 'none';
+            document.getElementById('recording-area').style.display = 'block';
+            showScenario();
+        }
+
+        function selectServiceState(state) {
+            document.getElementById('service_state').value = state;
+            const btnRegister = document.getElementById('svc_btn_register');
+            const btnTest = document.getElementById('svc_btn_test');
+            if (state === 'register') {
+                btnRegister.style.background = 'var(--primary)';
+                btnRegister.style.borderColor = 'var(--primary)';
+                btnRegister.style.color = 'white';
+                btnRegister.style.fontWeight = '700';
+                btnTest.style.background = 'white';
+                btnTest.style.borderColor = '#d1d5db';
+                btnTest.style.color = 'var(--text-main)';
+                btnTest.style.fontWeight = '600';
+            } else {
+                btnTest.style.background = '#ef4444';
+                btnTest.style.borderColor = '#ef4444';
+                btnTest.style.color = 'white';
+                btnTest.style.fontWeight = '700';
+                btnRegister.style.background = 'white';
+                btnRegister.style.borderColor = '#d1d5db';
+                btnRegister.style.color = 'var(--text-main)';
+                btnRegister.style.fontWeight = '600';
+            }
+        }
+
+        async function startServiceSession() {
+            const serviceId = document.getElementById('service_speaker_id').value;
+            if(!serviceId) return alert("ID를 입력해 주세요.");
+            if(!/^[a-zA-Z0-9]{1,10}$/.test(serviceId)) return alert("ID는 영문과 숫자 조합으로 10자 이내로 입력해 주세요.");
+
+            // 서비스 이용 동의 검증
+            const serviceConsentCheckbox = document.getElementById('service_agreement');
+            if (serviceConsentCheckbox && !serviceConsentCheckbox.checked) {
+                alert("개인정보 수집 및 서비스 면책 조항 동의에 체크해 주세요.");
+                return;
+            }
+
+            const serviceState = document.getElementById('service_state').value;
+
+            if (serviceState === 'register') {
+                // 정상 음성 등록 모드
+                try {
+                    const res = await fetch(`/check-id?speaker_id=${serviceId}&state=sober&source=service`);
+                    const result = await res.json();
+                    if (result.exists) {
+                        const ok = confirm("⚠️ 이미 정상 음성이 등록된 ID입니다.\n\n기존 데이터를 덮어쓰시겠습니까?");
+                        if (!ok) return;
+                    }
+                } catch (e) { console.error(e); }
+                currentMode = 'service-register';
+            } else {
+                // 음주 측정 모드: 정상 음성 존재 여부 확인
+                try {
+                    const res = await fetch(`/check-id?speaker_id=${serviceId}&state=drunk&source=service`);
+                    const result = await res.json();
+                    if (!result.has_sober) {
+                        alert("⚠️ 정상 음성이 등록되지 않은 ID입니다.\n\n먼저 '정상 음성 등록'을 완료해 주세요.");
+                        return;
+                    }
+                } catch (e) { console.error(e); }
+                
+                // ★ 랜덤으로 정상 문장 1개 선택하여 테스트 문장으로 덮어쓰기
+                const randomIndex = Math.floor(Math.random() * serviceSoberScenarios.length);
+                const randomSober = serviceSoberScenarios[randomIndex];
+                
+                // 안내 뱃지를 '음주 측정' 테마(빨간색 계열)로 교체
+                let newText = randomSober.text.replace(/🎙️ 기준 음성 등록 \([1-3]\/3\)/, "🚨 음주 측정: 아래 글을 똑같이 크고 뚜렷하게 읽어주세요");
+                newText = newText.replace(/color: #166534; background-color: #dcfce7; border: 1px solid #bbf7d0;/, "color: #ef4444; background-color: #fef2f2; border: 1px solid #fee2e2;");
+                
+                serviceTestScenarios[0].text = newText;
+                serviceTestScenarios[0].limit = randomSober.limit;
+                serviceTestScenarios[0].s_id = randomSober.s_id;
+
+                currentMode = 'service-test';
+            }
+
+            currentIndex = 0;
+            document.getElementById('service-mode-view').style.display = 'none';
+            document.getElementById('recording-area').style.display = 'block';
+            showScenario();
+        }
+
+        function getScenarios() {
+            if (currentMode === 'data') return dataScenarios;
+            if (currentMode === 'service-register') return serviceSoberScenarios;
+            if (currentMode === 'service-test') return serviceTestScenarios;
+            return [];
+        }
+
+        function showScenario() {
+            recordedBlob = null;
+            const scenarios = getScenarios();
+            if (currentIndex < scenarios.length) {
+                const cur = scenarios[currentIndex];
+                document.getElementById('step-info').innerText = `Step ${currentIndex + 1} / ${scenarios.length}`;
+                document.getElementById('sentence-display').innerHTML = cur.text;
+                
+                // 버튼 영역 초기화
+                document.getElementById('record-btn').style.display = "inline-flex";
+                document.getElementById('record-container').style.display = "block";
+                document.getElementById('action-buttons').style.display = "none";
+                
+                // 서비스-음주 측정 모드일 때 "다음 단계" 버튼을 "예측하기"로 변경
+                const nextBtn = document.querySelector('.btn-next');
+                if (currentMode === 'service-test') {
+                    nextBtn.innerHTML = '예측하기 ➡️';
+                } else {
+                    nextBtn.innerHTML = '다음 단계 ➡️';
+                }
+
+                // 음주 후 경고 초기화
+                const drunkWarning = document.getElementById('drunk-warning-msg');
+                if (drunkWarning) drunkWarning.style.display = "none";
+                
+                document.getElementById('status-msg').innerText = "준비되면 마이크 버튼을 눌러주세요.";
+                updateTimerDisplay(0, cur.limit);
+            } else {
+                releaseMicrophone();
+                let msg;
+                if (currentMode === 'data') {
+                    msg = "<h3>🎁 데이터 기여 완료!</h3><p>감사합니다. 연구에 소중히 사용하겠습니다.</p>";
+                } else if (currentMode === 'service-register') {
+                    msg = "<h3>✅ 기준 음성 등록 완료!</h3><p>이제 음주 후에 '음주 측정' 탭에서 측정할 수 있습니다.</p>";
+                } else {
+                    msg = "<h3>🔍 분석 완료!</h3><p>결과를 확인해 주세요.</p>";
+                }
+                document.getElementById('recording-area').innerHTML = msg + '<button class="btn-primary" onclick="location.reload()">메인으로</button>';
+            }
+        }
+
+        async function toggleRecording() {
+            const scenarios = getScenarios();
+            const cur = scenarios[currentIndex];
+            if (!isRecording) {
+                try {
+                    // 마이크 스트림이 없거나 비활성화된 상태일 때만 새로 할당받음 (매번 마이크를 껐다 키는 팝업을 막아줌)
+                    if (!microphone || !microphone.active || microphone.getTracks().length === 0 || microphone.getTracks()[0].readyState === 'ended') {
+                        microphone = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+                    }
+                    recorder = new RecordRTC(microphone, { 
+                        type: 'audio', mimeType: 'audio/wav', 
+                        recorderType: RecordRTC.StereoAudioRecorder,
+                        numberOfAudioChannels: 1,
+                        desiredSampRate: 16000,
+                        disableLogs: true 
+                    });
+                    recorder.startRecording();
+                    isRecording = true;
+                    startTime = Date.now();
+                    document.getElementById('record-btn').classList.add('recording');
+                    
+                    timerInterval = setInterval(() => {
+                        let elapsed = (Date.now() - startTime) / 1000;
+                        updateTimerDisplay(elapsed, cur.limit);
+                        if (elapsed >= cur.limit) toggleRecording(); 
+                    }, 100);
+                } catch (e) { alert("마이크 권한을 허용해 주세요."); }
+            } else {
+                clearInterval(timerInterval);
+                recorder.stopRecording(() => {
+                    recordedBlob = recorder.getBlob();
+                    // 개별 녹음이 끝났을 때는 마이크 연결(getTracks().stop())을 해제하지 않고 계속 살려둠 (다음 문장 기여 유도)
+                    
+                    // 녹음 완료 시 녹음 버튼 숨기기
+                    document.getElementById('record-btn').style.display = "none";
+                    document.getElementById('record-container').style.display = "none";
+                    
+                    // 재측정 / 다음 버튼 그룹 표시
+                    document.getElementById('action-buttons').style.display = "flex";
+                    document.getElementById('status-msg').innerText = "녹음이 완료되었습니다. 확인 후 다음 단계를 눌러주세요.";
+
+                    // 음주 후 상태인 경우 재측정 방지 경고 메시지 노출
+                    const state = document.getElementById('data_state').value;
+                    const drunkWarning = document.getElementById('drunk-warning-msg');
+                    if (state === 'drunk' && drunkWarning) {
+                        drunkWarning.style.display = "block";
+                    } else if (drunkWarning) {
+                        drunkWarning.style.display = "none";
+                    }
+                });
+                isRecording = false;
+                document.getElementById('record-btn').classList.remove('recording');
+            }
+        }
+
+        function rerecord() {
+            recordedBlob = null;
+            const scenarios = getScenarios();
+            const cur = scenarios[currentIndex];
+            
+            // 타이머 및 상태 리셋
+            updateTimerDisplay(0, cur.limit);
+            document.getElementById('status-msg').innerText = "준비되면 마이크 버튼을 눌러주세요.";
+            
+            // 버튼 상태 복구
+            document.getElementById('action-buttons').style.display = "none";
+            document.getElementById('record-btn').style.display = "inline-flex";
+            document.getElementById('record-container').style.display = "block";
+
+            // 음주 후 경고 숨기기
+            const drunkWarning = document.getElementById('drunk-warning-msg');
+            if (drunkWarning) drunkWarning.style.display = "none";
+        }
+
+        function submitAndNext() {
+            if (!recordedBlob) {
+                alert("녹음된 데이터가 없습니다. 다시 녹음해 주세요.");
+                return;
+            }
+            
+            // 버튼 숨기기 및 로딩 메시지 표시
+            document.getElementById('action-buttons').style.display = "none";
+            document.getElementById('status-msg').innerText = "⏳ 서버에 저장 중...";
+            
+            sendAudioData(recordedBlob);
+        }
+
+        function updateTimerDisplay(elapsed, limit) {
+            document.getElementById('timer-display').innerText = `${Math.min(elapsed, limit).toFixed(1)}s`;
+            document.getElementById('progress-bar').style.width = `${Math.min((elapsed/limit)*100, 100)}%`;
+        }
+
+        function sendAudioData(blob) {
+            const scenarios = getScenarios();
+            const cur = scenarios[currentIndex];
+
+            // === 서비스: 음주 측정 모드 → /api/predict로 AI 판별 ===
+            if (currentMode === 'service-test') {
+                const predictFd = new FormData();
+                predictFd.append('audio', blob);
+                predictFd.append('speaker_id', document.getElementById('service_speaker_id').value);
+                predictFd.append('sentence_id', cur.s_id);
+
+                // 녹음 화면 숨기고 로딩 화면 표시
+                document.getElementById('recording-area').style.display = 'none';
+                document.getElementById('loading-area').style.display = 'block';
+
+                fetch('/api/predict', { method: 'POST', body: predictFd })
+                .then(res => res.json())
+                .then(result => {
+                    // 로딩 화면 숨기기
+                    document.getElementById('loading-area').style.display = 'none';
+                    
+                    if (result.error) {
+                        alert(result.error);
+                        document.getElementById('recording-area').style.display = 'block';
+                        rerecord();
+                        return;
+                    }
+                    // 결과 화면 표시 (recording-area 내부에 렌더링되므로 다시 block)
+                    document.getElementById('recording-area').style.display = 'block';
+                    showPredictionResult(result);
+                })
+                .catch(err => {
+                    document.getElementById('loading-area').style.display = 'none';
+                    document.getElementById('recording-area').style.display = 'block';
+                    alert("AI 분석 중 오류가 발생했습니다. 다시 시도해 주세요.");
+                    rerecord();
+                });
+                return;
+            }
+
+            // === 데이터 수집 또는 서비스 정상 등록 ===
+            const fd = new FormData();
+            fd.append('audio', blob);
+
+            let uploadUrl = '/upload';
+
+            if (currentMode === 'data') {
+                fd.append('speaker_id', document.getElementById('data_speaker_id').value);
+                fd.append('state', document.getElementById('data_state').value);
+                fd.append('gender', document.getElementById('data_gender').value);
+                fd.append('age', document.getElementById('data_age').value);
+                fd.append('sentence_id', cur.s_id);
+                fd.append('rep_count', cur.rep);
+            } else if (currentMode === 'service-register') {
+                uploadUrl = '/upload/service';  // 서비스 전용 엔드포인트
+                fd.append('speaker_id', document.getElementById('service_speaker_id').value);
+                fd.append('sentence_id', cur.s_id);
+                fd.append('rep_count', cur.rep);
+            }
+
+            fetch(uploadUrl, { method: 'POST', body: fd })
+            .then(res => { 
+                if(res.ok) { 
+                    currentIndex++; 
+                    showScenario(); 
+                } else {
+                    alert("업로드에 실패했습니다. 다시 시도해 주세요.");
+                    rerecord();
+                }
+            })
+            .catch(err => {
+                alert("서버 연결에 실패했습니다. 네트워크를 확인해 주세요.");
+                rerecord();
+            });
+        }
+        function showPredictionResult(result) {
+            const isSober = !result.is_intoxicated;
+            const similarityRaw = result.similarity.toFixed(4);
+            const thresholdRaw = result.threshold.toFixed(4);
+            const isPersonalized = result.is_personalized;
+            
+            // 💡 1번 방식 적용: 음주 확률 (Intoxication Probability) 계산 로직
+            let risk = 0;
+            if (result.similarity >= result.threshold) {
+                // 정상 (음주 확률 50% 미만)
+                // 1.0(완벽 일치)에 가까울수록 0%에 수렴, 커트라인에 걸치면 49%
+                const range = 1.0 - result.threshold;
+                const ratio = (result.similarity - result.threshold) / (range || 0.01);
+                risk = 49 - (ratio * 48); // 1% ~ 49%
+            } else {
+                // 음주 상태 (음주 확률 50% 이상)
+                // 보통 임계점보다 0.03 정도 낮아지면 완전히 취한 상태(100%)로 간주
+                const drunkRange = 0.03; 
+                let ratio = (result.threshold - result.similarity) / drunkRange;
+                if (ratio > 1) ratio = 1; // 최대치(100%) 제한
+                risk = 50 + (ratio * 49); // 50% ~ 99%
+            }
+            
+            // 극단적인 0%, 100% 보다는 조금 더 현실적으로 보이도록 1% ~ 99% 사이로 제한
+            risk = Math.max(1, Math.min(99, risk));
+            const riskPercent = risk.toFixed(1);
+            
+            // UI 테마 색상 (음주 확률이 높으면 빨간색, 낮으면 초록색)
+            const bgColor = isSober ? '#dcfce7' : '#fef2f2';
+            const borderColor = isSober ? '#86efac' : '#fca5a5';
+            const textColor = isSober ? '#166534' : '#991b1b';
+            const emoji = isSober ? '✅' : '🚨';
+            const statusText = isSober ? '정상 (음주 미감지)' : '음주 감지';
+            const barColor = isSober ? '#22c55e' : '#ef4444';
+
+            document.getElementById('recording-area').innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 60px; margin-bottom: 10px;">${emoji}</div>
+                    <h2 style="margin: 0 0 8px 0; color: ${textColor};">${statusText}</h2>
+                    <p style="color: var(--text-sub); font-size: 14px; margin-bottom: 24px;">AI 음성 분석 결과</p>
+
+                    <div style="background: ${bgColor}; border: 2px solid ${borderColor}; border-radius: 16px; padding: 24px; margin-bottom: 20px;">
+                        <!-- 메인 지표: 음주 확률 -->
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px;">
+                            <span style="font-size: 15px; font-weight: 700; color: ${textColor};">📉 AI 추정 음주 확률</span>
+                            <div style="text-align: right;">
+                                <span style="font-size: 32px; font-weight: 800; color: ${textColor}; line-height: 1;">${riskPercent}%</span>
+                            </div>
+                        </div>
+                        
+                        <div style="position: relative; width: 100%; height: 20px; background: #e5e7eb; border-radius: 10px; overflow: hidden; margin-top: 10px;">
+                            <!-- 위험도 기준선 (50%) -->
+                            <div style="position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #9ca3af; z-index: 10;"></div>
+                            <!-- 위험도 막대 -->
+                            <div style="width: ${riskPercent}%; height: 100%; background: ${barColor}; transition: width 1s ease;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 11px; color: ${textColor}; opacity: 0.7; margin-top: 6px; font-weight: 600;">
+                            <span>맑음 (0%)</span>
+                            <span>주의 (50%)</span>
+                            <span>만취 (100%)</span>
+                        </div>
+
+                        <!-- 상세 리포트 토글 버튼 -->
+                        <div style="margin-top: 15px; text-align: center;">
+                            <button onclick="toggleDetailedReport()" style="background: none; border: none; color: #6b7280; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline;">
+                                📊 전문가용 상세 리포트 보기 ▼
+                            </button>
+                        </div>
+
+                        <!-- 💡 서브 지표: AI 판단 근거 (전문가 리포트) -->
+                        <div id="detailed-report-area" style="display: none; margin-top: 15px; padding-top: 15px; border-top: 1px dashed ${borderColor}; text-align: left;">
+                            <h3 style="margin: 0 0 10px 0; font-size: 13px; color: ${textColor}; opacity: 0.9;">AI 신뢰도 분석 게이지</h3>
+                            <div style="position: relative; height: 120px; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 10px;">
+                                <canvas id="gaugeChart" style="max-height: 120px;"></canvas>
+                                <div style="position: absolute; bottom: 0; font-size: 24px; font-weight: 800; color: ${textColor};">${riskPercent}%</div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; padding: 0 20px; margin-bottom: 15px;">
+                                <span>안전 (0%)</span>
+                                <span>만취 (100%)</span>
+                            </div>
+
+                            <table style="width: 100%; border-collapse: collapse; font-size: 12px; color: #4b5563;">
+                                <tbody>
+                                    <tr style="border-bottom: 1px solid #f3f4f6;">
+                                        <td style="padding: 8px 4px; font-weight: 600;">측정 지표</td>
+                                        <td style="padding: 8px 4px; text-align: right;">코사인 유사도 (Fusion)</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #f3f4f6;">
+                                        <td style="padding: 8px 4px; font-weight: 600;">정상 음성과의 일치도 (최종)</td>
+                                        <td style="padding: 8px 4px; text-align: right; color: var(--text-main); font-weight: 700;">${similarityRaw}</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px dashed #e5e7eb;">
+                                        <td style="padding: 8px 4px; font-size: 11px; padding-left: 12px; color: #6b7280;">- 전체 평균(톤) 유사도 (30%)</td>
+                                        <td style="padding: 8px 4px; text-align: right; font-size: 11px; color: #6b7280;">${result.sim_avg_raw ? result.sim_avg_raw.toFixed(4) : '-'}</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #f3f4f6;">
+                                        <td style="padding: 8px 4px; font-size: 11px; padding-left: 12px; color: #6b7280;">- 동일 문장(발음) 유사도 (70%)</td>
+                                        <td style="padding: 8px 4px; text-align: right; font-size: 11px; color: #6b7280;">${result.sim_same_raw ? result.sim_same_raw.toFixed(4) : '-'}</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #f3f4f6;">
+                                        <td style="padding: 8px 4px; font-weight: 600;">적용 커트라인</td>
+                                        <td style="padding: 8px 4px; text-align: right; color: var(--primary);">${thresholdRaw} ${isPersonalized ? '(개인맞춤)' : '(기본)'}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 4px; font-weight: 600;">최종 판정</td>
+                                        <td style="padding: 8px 4px; text-align: right; color: ${textColor}; font-weight: 700;">${isSober ? '통과 (정상)' : '불합격 (음주 감지)'}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 12px; padding: 16px; font-size: 13px; color: #991b1b; line-height: 1.6; text-align: left; font-weight: 500;">
+                        ⚖️ <b>면책 조항 (Disclaimer)</b><br>
+                        본 서비스의 AI 음주 측정 결과는 <b>참고 및 연구용</b>이며, 어떠한 법적 효력이나 의학적 진단 결과를 대신할 수 없습니다. 
+                        결과와 무관하게 음주 후 운전 및 기계 조작은 절대 금지되며, 발생한 사고에 대한 모든 법적 책임은 사용자 본인에게 있습니다.
+                    </div>
+
+                    <button class="btn-primary" onclick="location.reload()" style="margin-top: 20px;">메인으로 돌아가기</button>
+                </div>
+            `;
+
+            // Chart.js 렌더링
+            setTimeout(() => {
+                const ctx = document.getElementById('gaugeChart');
+                if (!ctx) return;
+                if(window.gaugeChartInstance) {
+                    window.gaugeChartInstance.destroy();
+                }
+                const chartRisk = parseFloat(riskPercent);
+                window.gaugeChartInstance = new Chart(ctx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        datasets: [{
+                            data: [chartRisk, 100 - chartRisk],
+                            backgroundColor: [
+                                chartRisk < 50 ? '#22c55e' : '#ef4444',
+                                '#e5e7eb'
+                            ],
+                            borderWidth: 0,
+                            cutout: '75%',
+                            circumference: 180,
+                            rotation: 270
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: {
+                            duration: 1500,
+                            easing: 'easeOutBounce'
+                        },
+                        plugins: {
+                            tooltip: { enabled: false },
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }, 100);
+        }
+
+        function toggleDetailedReport() {
+            const report = document.getElementById('detailed-report-area');
+            if (report.style.display === 'none') {
+                report.style.display = 'block';
+                // Toggle 시 애니메이션 리트리거
+                if (window.gaugeChartInstance) {
+                    window.gaugeChartInstance.update();
+                }
+            } else {
+                report.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

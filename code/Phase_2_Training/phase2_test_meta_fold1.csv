@@ -1,0 +1,9 @@
+file_path,label,speaker_id,aug_type
+data/raw/spk02/spk02_sober_s2_1.wav,0,spk02,none
+data/raw/spk02/spk02_sober_s3_1.wav,0,spk02,none
+data/raw/spk02/spk02_sober_s4_1.wav,0,spk02,none
+data/raw/spk02/spk02_sober_s5_1.wav,0,spk02,none
+data/raw/spk02/spk02_drunk_s2_1.wav,1,spk02,none
+data/raw/spk02/spk02_drunk_s3_1.wav,1,spk02,none
+data/raw/spk02/spk02_drunk_s4_1.wav,1,spk02,none
+data/raw/spk02/spk02_drunk_s5_1.wav,1,spk02,none
