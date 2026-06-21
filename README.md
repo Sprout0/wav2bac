@@ -9,7 +9,7 @@
 
 ## 데모
 
-> 서비스 URL: `https://moon8.cloud` *(변동적 오픈)*
+> 서비스 URL: `https://moon8.cloud` *(수동 공개 — 서버 직접 구동 시에만 접속)*
 
 <img width="411" height="814" alt="image" src="https://github.com/user-attachments/assets/2582460f-3736-4162-9454-743e34a1def8" />
 
@@ -63,7 +63,7 @@ Fusion 유사도
 ### Phase 2 — 대조학습 (Contrastive Learning)
 - **데이터**: 6명 한국어 화자 음주 전/후 쌍(Pair) 데이터
 - **평가**: LOSO (Leave-One-Speaker-Out) 교차 검증
-- **임계값 도출**: EER 기준 → τ = 0.9676
+- **임계값 도출**: LOSO 6개 Fold 최적 임계값 평균 → τ = 0.9676
 - **재검증 (누수 제거 후)**: 정확도 0.65, EER 35.3% (95% CI: 20.7~50.1%)
 
 ---
@@ -127,7 +127,7 @@ mkdir weights
 # wavlm_phase2_contrastive_best_final.pth → weights/
 ```
 
-> 다운로드 링크: [Google Drive](https://drive.google.com/your-link)
+> 다운로드 링크: [Google Drive](https://drive.google.com/file/d/1ZtRAKPsFtl2CorsqjR7sxxQcxV4-lsIE/view?usp=sharing)
 
 ### 4. 서버 실행
 
@@ -160,11 +160,14 @@ uvicorn Voice_Collecter.main:app --host 0.0.0.0 --port 5000 --reload
 
 ```json
 {
-  "result": "sober",
-  "fusion_similarity": 0.9821,
-  "sim_avg": 0.9834,
-  "sim_same": 0.9815,
-  "threshold": 0.9793
+  "prediction": "sober",
+  "prediction_kr": "정상",
+  "similarity": 0.9821,
+  "sim_avg_raw": 0.9834,
+  "sim_same_raw": 0.9815,
+  "threshold": 0.9676,
+  "is_intoxicated": false,
+  "is_personalized": false
 }
 ```
 

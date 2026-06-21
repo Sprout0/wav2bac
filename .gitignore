@@ -84,3 +84,7 @@ GEMINI.md
 self_korean_metadata.csv
 "index copy.html"
 docs/정리/
+
+# 작업용 중간 산출물 문서 (코드 폴더에 섞인 초안)
+code/**/*.docx
+2차학습_결과*.docx
