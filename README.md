@@ -9,11 +9,15 @@
 
 ## 데모
 
-> 서비스 URL: `https://your-domain.com` *(배포 중)*
+> 서비스 URL: `https://moon8.cloud` *(변동적 오픈)*
 
-| 음주 판정 화면 | 유사도 대시보드 |
+<img width="411" height="814" alt="image" src="https://github.com/user-attachments/assets/2582460f-3736-4162-9454-743e34a1def8" />
+
+| 음주 측정 화면 | 유사도 대시보드 |
 |:-:|:-:|
-| *(스크린샷)* | *(스크린샷)* |
+| <img width="411" height="530" alt="image" src="https://github.com/user-attachments/assets/66b6ff1f-81d2-45bf-b522-5bf640d37b7b" />
+ | <img width="411" height="1128" alt="image" src="https://github.com/user-attachments/assets/bef13964-6772-4ed7-ac21-db321ddf1967" />
+ |
 
 ---
 
@@ -41,9 +45,9 @@ Fusion 유사도
 + 0.7 × cos(test, same_sentence) ← 동일 문장 발음 비교
     │
     ▼
-임계값 비교 (τ = 0.9793)
-  · 유사도 < 0.9793 → 음주 🔴
-  · 유사도 ≥ 0.9793 → 정상 🟢
+임계값 비교 (τ = 0.9676)
+  · 유사도 < 0.9676 → 음주 🔴
+  · 유사도 ≥ 0.9676 → 정상 🟢
 ```
 
 ---
@@ -59,7 +63,7 @@ Fusion 유사도
 ### Phase 2 — 대조학습 (Contrastive Learning)
 - **데이터**: 6명 한국어 화자 음주 전/후 쌍(Pair) 데이터
 - **평가**: LOSO (Leave-One-Speaker-Out) 교차 검증
-- **임계값 도출**: EER 기준 → τ = 0.9793
+- **임계값 도출**: EER 기준 → τ = 0.9676
 - **재검증 (누수 제거 후)**: 정확도 0.65, EER 35.3% (95% CI: 20.7~50.1%)
 
 ---
