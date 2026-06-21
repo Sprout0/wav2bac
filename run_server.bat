@@ -27,6 +27,7 @@ if %errorlevel% neq 0 (
 )
 
 echo [2/2] Launching FastAPI server (http://127.0.0.1:5000)...
+Domain (https://moon8.cloud)
 echo.
 python -m Voice_Collecter.main
 

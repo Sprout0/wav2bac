@@ -21,7 +21,7 @@ from Voice_Collecter.services.preprocess import preprocess_audio
 
 logger = logging.getLogger("uvicorn")
 
-# 기본 임계값 (학습 노트북 평가의 F-Score 기반 최적 임계값 반영)
+# 기본 임계값: LOSO 6개 Fold 최적 임계값의 평균
 # 유사도가 이 값보다 낮으면 "음주 상태"로 판별합니다.
 DEFAULT_THRESHOLD = 0.9676
 
@@ -42,7 +42,7 @@ class AlcoholDetector:
 
         Args:
             weight_path: .pth 가중치 파일 경로
-            threshold: 유사도 임계값 (기본 0.9793, LOSO 검증 기반)
+            threshold: 유사도 임계값 (기본 0.9676, LOSO 6개 Fold 평균)
         """
         self.threshold = threshold
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
