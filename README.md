@@ -15,9 +15,8 @@
 
 | 음주 측정 화면 | 유사도 대시보드 |
 |:-:|:-:|
-| <img width="411" height="530" alt="image" src="https://github.com/user-attachments/assets/66b6ff1f-81d2-45bf-b522-5bf640d37b7b" />
- | <img width="411" height="1128" alt="image" src="https://github.com/user-attachments/assets/bef13964-6772-4ed7-ac21-db321ddf1967" />
- |
+| <img width="300" alt="음주 측정 화면" src="https://github.com/user-attachments/assets/66b6ff1f-81d2-45bf-b522-5bf640d37b7b" /> | <img width="300" alt="유사도 대시보드" src="https://github.com/user-attachments/assets/bef13964-6772-4ed7-ac21-db321ddf1967" /> |
+
 
 ---
 
