@@ -199,7 +199,7 @@
                     <input type="hidden" id="data_state" value="sober">
                 </div>
                 <!-- 화자 ID -->
-                <div class="input-group"><label>화자 ID </label><input type="text" id="data_speaker_id" placeholder="예) user01 (영어/숫자 조합 10자 이내)" maxlength="10" pattern="[a-zA-Z0-9]{1,10}" oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')"><small style="color: var(--text-sub); font-size: 12px; margin-top: 4px; display: block;"><b>'이름 이니셜+전화번호 뒷 4자리'</b> 입력을 강력히 권장합니다.</small></div>
+                <div class="input-group"><label>화자 ID </label><input type="text" id="data_speaker_id" placeholder="예) user01 (영어/숫자 조합 10자 이내)" maxlength="10" pattern="[a-zA-Z0-9]{1,10}" oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')"><small style="color: var(--text-sub); font-size: 12px; margin-top: 4px; display: block;">이름이나 전화번호 대신 <b>본인만 아는 별명</b>을 입력해 주세요.</small></div>
                 <div class="input-group" id="gender_group"><label>성별</label><select id="data_gender"><option value="M">남성</option><option value="F">여성</option></select></div>
                 <div class="input-group" id="age_group"><label>연령</label><input type="number" id="data_age" placeholder="나이"></div>
                 
@@ -235,7 +235,7 @@
                 </div>
                 <input type="hidden" id="service_state" value="register">
                 <!-- 사용자 ID -->
-                <div class="input-group"><label>사용자 ID</label><input type="text" id="service_speaker_id" placeholder="예) user01 (영어/숫자 조합 10자 이내)" maxlength="10" pattern="[a-zA-Z0-9]{1,10}" oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')"><small style="color: var(--text-sub); font-size: 12px; margin-top: 4px; display: block;"><b>'이름 이니셜+전화번호 뒷 4자리'</b> 입력을 강력히 권장합니다.</small></div>
+                <div class="input-group"><label>사용자 ID</label><input type="text" id="service_speaker_id" placeholder="예) user01 (영어/숫자 조합 10자 이내)" maxlength="10" pattern="[a-zA-Z0-9]{1,10}" oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')"><small style="color: var(--text-sub); font-size: 12px; margin-top: 4px; display: block;">이름이나 전화번호 대신 <b>본인만 아는 별명</b>을 입력해 주세요.</small></div>
                 
                 <!-- 서비스 이용 동의 및 면책 조항 -->
                 <div class="input-group" style="margin-top: 25px; margin-bottom: 20px;">
@@ -546,7 +546,7 @@
                         const confirmOverwrite = confirm(
                             "⚠️ 이미 존재하는 화자 ID입니다!\n\n" +
                             "1. 본인이 이전에 등록했던 ID이고, 처음부터 다시 측정하여 데이터를 '덮어쓰기' 하시려면 [확인]을 눌러주세요.\n\n" +
-                            "2. 다른 참여자이거나 중복을 방지하려면 [취소]를 누르고 '이름 이니셜 + 전화번호 뒷 4자리'(예: gd1234) 등으로 고유하게 변경해 주세요."
+                            "2. 다른 참여자이거나 중복을 방지하려면 [취소]를 누르고 이름이나 전화번호가 들어가지 않은 별명(예: user02)으로 변경해 주세요."
                         );
                         if (!confirmOverwrite) return; // 진행 취소
                     }

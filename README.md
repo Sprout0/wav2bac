@@ -215,4 +215,4 @@ uvicorn Voice_Collecter.main:app --host 0.0.0.0 --port 5000 --reload
 
 ---
 
-*인공지능학과 정문필*
+*개인 프로젝트 · 인공지능학과 정문필*
