@@ -9,7 +9,11 @@
 
 ## 데모
 
-> 서비스 URL: `https://moon8.cloud` *(수동 공개 — 서버 직접 구동 시에만 접속)*
+<img src="docs/figures/demo.gif" alt="정상 음성 등록부터 음주 판독 결과까지의 시연 (6배속)" width="270" />
+
+기준 음성 등록 → 5초 녹음 → 판독 결과까지의 실제 화면입니다 (6배속). 원본은 [시연 영상 (1분 34초)](시연_영상.mp4)에서 볼 수 있습니다.
+
+> 서비스(`https://moon8.cloud`)는 상시 운영하지 않고, 필요할 때만 서버를 켜서 공개합니다.
 
 <img width="411" height="814" alt="image" src="https://github.com/user-attachments/assets/2582460f-3736-4162-9454-743e34a1def8" />
 
